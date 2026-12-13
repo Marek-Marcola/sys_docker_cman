@@ -2,7 +2,7 @@
 #
 # Docker/Podman container lifecycle management.
 
-VERSION_BIN="261125"
+VERSION_BIN="261213"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -61,6 +61,7 @@ ESHOW_RE=""
 EEDIT=0
 EEDIT_TEMPLATE=0
 ALIST=0
+ALIST_RE='.*'
 AHISTORY=0
 AIMAGE=0
 AIMAGE_RE=""
@@ -360,6 +361,7 @@ while [ $# -gt 0 ]; do
       ;;
     -a)
       ALIST=1
+      [[ -n $2 && ${2:0:1} != "-" ]] && ALIST_RE="$2" && shift
       QUIET=1
       shift
       ;;
@@ -369,7 +371,7 @@ while [ $# -gt 0 ]; do
       ;;
     -ai)
       AIMAGE=1
-      [[ ${2:0:1} != "-" ]] && AIMAGE_RE="$2" && shift
+      [[ -n $2 && ${2:0:1} != "-" ]] && AIMAGE_RE="$2" && shift
       QUIET=1
       shift
       ;;
@@ -471,7 +473,7 @@ if [ $HELP -eq 1 ]; then
   echo "$SN -rp                       # alias: -dp -cp -al"
   echo "$SN -Rp                       # app restart pcmk"
   echo ""
-  echo "$SN -a                        # app list"
+  echo "$SN -a  [re]                  # app list"
   echo "$SN -ah                       # app history"
   echo "$SN -ai [re]                  # app image"
   echo "$SN -an                       # app note"
@@ -1205,11 +1207,9 @@ fi
 #
 if [ $ALIST -eq 1 ]; then
   (( $s != 0 )) && echo; ((++s))
-  echo "$ID: stage: APP-LIST"
+  echo "$ID: stage: APP-LIST (re: $ALIST_RE)"
 
-  set -ex
-  docker $DEBUG_OPTS container ls -a
-  { set +ex; } 2>/dev/null
+  docker $DEBUG_OPTS container ls -a | grep -E "^CONTAINER|$ALIST_RE"
 fi
 
 #
