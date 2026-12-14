@@ -2,7 +2,7 @@
 #
 # Docker/Podman container lifecycle management.
 
-VERSION_BIN="261213"
+VERSION_BIN="261214"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -1209,7 +1209,9 @@ if [ $ALIST -eq 1 ]; then
   (( $s != 0 )) && echo; ((++s))
   echo "$ID: stage: APP-LIST (re: $ALIST_RE)"
 
-  docker $DEBUG_OPTS container ls -a | grep -E "^CONTAINER|$ALIST_RE"
+  set -ex
+  docker $DEBUG_OPTS container ls -a -f name="$ALIST_RE"
+  { set +ex; } 2>/dev/null
 fi
 
 #
