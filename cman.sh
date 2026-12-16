@@ -2,7 +2,7 @@
 #
 # Docker/Podman container lifecycle management.
 
-VERSION_BIN="261214"
+VERSION_BIN="261217"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -619,7 +619,7 @@ fi
 # stage: ARCHIVE
 #
 if [ $ARCHIVE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ARCHIVE (DIR=$ARCHIVE_DIR)"
 
   if [ ! -d "$ARCHIVE_DIR" ]; then
@@ -648,7 +648,7 @@ fi
 # stage: INSTALL-RSYNC
 #
 if [ $INSTALL_RSYNC -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-RSYNC (EVAL=$EVAL HL=$INSTALL_RSYNC_HL)"
 
   [[ $EVAL -ne 1 ]] && EVAL_OPT="-n" || EVAL_OPT=""
@@ -694,7 +694,7 @@ fi
 # stage: INSTALL-ANPB
 #
 if [ $INSTALL_ANPB -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-ANPB (EVAL=$EVAL HP=$INSTALL_ANPB_HP)"
 
   if [ ! $(type -t anpb) ]; then
@@ -723,7 +723,7 @@ fi
 # stage: INFO
 #
 if [ $QUIET -eq 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INFO"
 
   [[ -n $INFO ]] && echo "info      = $INFO"
@@ -790,7 +790,7 @@ fi
 # stage: LINK
 #
 if [ $LINK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK (EVAL=$EVAL)"
 
   if [ ! -d $EDIR ]; then
@@ -830,7 +830,7 @@ fi
 # stage: LINK-CHECK
 #
 if [ $LINK_CHECK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK-CHECK"
 
   if [ ! -d $EDIR ]; then
@@ -854,7 +854,7 @@ fi
 # stage: LIST-REG
 #
 if [ $LIST_REG -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LIST_REG"
 
   if [ -z "$I" ]; then
@@ -873,7 +873,7 @@ fi
 # stage: DELETE-REG
 #
 if [ $DELETE_REG -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: DELETE-REG (keep=$DELETE_REG_KEEP,EVAL=$EVAL)"
 
   if [ -z "$I" -o -z "$REGISTRY_HOST" ]; then
@@ -908,7 +908,7 @@ fi
 # stage: IMAGE-PULL
 #
 if [ $PULL -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: IMAGE-PULL"
 
   set -ex
@@ -920,7 +920,7 @@ fi
 # stage: IMAGE-CHAIN
 #
 if [ $CHAIN -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: IMAGE-CHAIN"
 
   echo "ManifestType    $(podman image inspect --format '{{ .ManifestType }}' $I)"
@@ -953,7 +953,7 @@ fi
 # stage: APP-INIT
 #
 if [ $AINIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-INIT (EVAL=$EVAL)"
 
   for cmd in "${INIT[@]}"; do
@@ -971,7 +971,7 @@ fi
 # stage: APP-RUN
 #
 if [ $RUN -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-RUN"
 
   if [ "$WDIR" != "" ]; then
@@ -991,7 +991,7 @@ fi
 # stage: EXEC
 #
 if [ $EXEC -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: EXEC"
 
   if [ "$WDIR" != "" ]; then
@@ -1033,7 +1033,7 @@ fi
 # stage: APP-DELETE
 #
 if [ $DELETE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-DELETE"
 
   set -ex
@@ -1046,7 +1046,7 @@ fi
 # stage: APP-DELETE-UNIT
 #
 if [ $DELETE_UNIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-DELETE-UNIT"
 
   set -ex
@@ -1064,7 +1064,7 @@ fi
 # stage: APP-DELETE-PCMK
 #
 if [ $DELETE_PCMK -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-DELETE-PCMK"
 
   if crm_resource -l 2>&1|grep -q ^$A$; then
@@ -1080,7 +1080,7 @@ fi
 # stage: APP-CREATE
 #
 if [ $CREATE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-CREATE"
 
   if [ $(type -t crm_resource) ]; then
@@ -1103,7 +1103,7 @@ fi
 # stage: APP-CREATE-UNIT
 #
 if [ $CREATE_UNIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-CREATE-UNIT"
 
   if [ $(type -t crm_resource) ]; then
@@ -1129,7 +1129,7 @@ fi
 # stage: APP-CREATE-PCMK
 #
 if [ $CREATE_PCMK -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-CREATE-PCMK"
 
   if [ -f /etc/systemd/system/container-$A.service ]; then
@@ -1165,7 +1165,7 @@ fi
 # stage: APP-RESTART
 #
 if [ $RESTART -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-RESTART"
 
   set -ex
@@ -1178,7 +1178,7 @@ fi
 # stage: APP-RESTART-UNIT
 #
 if [ $RESTART_UNIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-RESTART-UNIT"
 
   set -ex
@@ -1194,7 +1194,7 @@ fi
 # stage: APP-RESTART-PCMK
 #
 if [ $RESTART_PCMK -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-RESTART-PCMK"
 
   set -ex
@@ -1206,7 +1206,7 @@ fi
 # stage: APP-LIST
 #
 if [ $ALIST -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-LIST (re: $ALIST_RE)"
 
   set -ex
@@ -1218,7 +1218,7 @@ fi
 # stage: APP-STATS
 #
 if [ $ASTATS -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-STATS"
 
   if [[ $A == cman ]]; then
@@ -1236,7 +1236,7 @@ fi
 # stage: APP-HISTORY
 #
 if [ $AHISTORY -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-HISTORY"
 
   set -ex
@@ -1248,7 +1248,7 @@ fi
 # stage: APP-IMAGE
 #
 if [ $AIMAGE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-IMAGE (glob: *$AIMAGE_RE*)"
 
   (
@@ -1281,7 +1281,7 @@ fi
 # stage: APP-NOTE
 #
 if [ $ANOTE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-NOTE"
 
   (
@@ -1302,7 +1302,7 @@ fi
 # stage: APP-TAGS
 #
 if [ $ATAGS -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-TAGS"
 
   (
@@ -1323,7 +1323,7 @@ fi
 # stage: APP-LOG
 #
 if [ $ALOG -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-LOG"
 
   set -ex
@@ -1335,7 +1335,7 @@ fi
 # stage: APP-DIFF
 #
 if [ $ADIFF -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-DIFF"
 
   set -ex
@@ -1347,7 +1347,7 @@ fi
 # stage: UNIT-LIST
 #
 if [ $ULIST -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: UNIT-LIST"
 
   set -ex
@@ -1359,7 +1359,7 @@ fi
 # stage: UNIT-SHOW
 #
 if [ $USHOW -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: UNIT-SHOW"
 
   set -ex
@@ -1371,7 +1371,7 @@ fi
 # stage: UNIT-STATUS
 #
 if [ $USTATUS -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: UNIT-STATUS"
 
   set -ex
@@ -1383,7 +1383,7 @@ fi
 # stage: PCMK-ENABLE
 #
 if [ $PENABLE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PCMK-ENABLE"
 
   set -ex
@@ -1396,7 +1396,7 @@ fi
 # stage: PCMK-DISABLE
 #
 if [ $PDISABLE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PCMK-DISABLE"
 
   set -ex
@@ -1409,7 +1409,7 @@ fi
 # stage: PCMK-LIST
 #
 if [ $PLIST -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PCMK-LIST"
 
   set -ex
@@ -1421,7 +1421,7 @@ fi
 # stage: PCMK-SHOW
 #
 if [ $PSHOW -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PCMK-SHOW"
 
   set -ex
@@ -1433,7 +1433,7 @@ fi
 # stage: PCMK-STATUS
 #
 if [ $PSTATUS -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PCMK-STATUS"
 
   set -ex
@@ -1445,7 +1445,7 @@ fi
 # stage: ENV-LIST
 #
 if [ $ELIST -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-LIST"
 
   if [ -d $EDIR ]; then
@@ -1459,7 +1459,7 @@ fi
 # stage: ENV-SHOW
 #
 if [ $ESHOW -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-SHOW (re: *$ESHOW_RE*)"
 
   if [ "$A" != "cman" -a  "$ESHOW_RE" = "" ]; then
@@ -1486,7 +1486,7 @@ fi
 # stage: ENV-EDIT
 #
 if [ $EEDIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT"
 
   if [ ! -d $EDIR ]; then
@@ -1508,7 +1508,7 @@ fi
 # stage: ENV-EDIT-TEMPLATE
 #
 if [ $EEDIT_TEMPLATE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT-TEMPLATE"
 
   if [ ! -d $EDIR ]; then
@@ -1530,7 +1530,7 @@ fi
 # stage: BACKUP
 #
 if [ $BACKUP -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP"
 
   if [ ! -d $DDIR ]; then
@@ -1552,7 +1552,7 @@ fi
 # stage: BACKUP-LIST
 #
 if [ $BACKUP_LIST -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-LIST"
 
   set -x
