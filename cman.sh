@@ -185,10 +185,6 @@ while [ $# -gt 0 ]; do
       EDIR="$2"
       shift; shift
       ;;
-    -Ld)
-      LDIR="$2"
-      shift; shift
-      ;;
     -L)
       LINK=1
       QUIET=1
@@ -198,6 +194,10 @@ while [ $# -gt 0 ]; do
       LINK_CHECK=1
       QUIET=1
       shift
+      ;;
+    -Ld)
+      LDIR="$2"
+      shift; shift
       ;;
     -x)
       EVAL=1
