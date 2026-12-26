@@ -2,7 +2,7 @@
 #
 # Docker/Podman container lifecycle management.
 
-VERSION_BIN="261217"
+VERSION_BIN="261227"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -653,36 +653,28 @@ if [ $INSTALL_RSYNC -eq 1 ]; then
 
   [[ $EVAL -ne 1 ]] && EVAL_OPT="-n" || EVAL_OPT=""
 
-  if [ -f cman.sh ]; then
-    for d in /usr/local/bin /pub/pkb/pb/playbooks/999212-cman/files; do
-      if [ -d $d ]; then
-        set -ex
-        rsync -ai $EVAL_OPT cman.sh $d/cman.sh
-        rsync -ai $EVAL_OPT cman.sh $d/cman-exec.sh
-        { set +ex; } 2>/dev/null
-      fi
-    done
-  elif [ -f /pub/pkb/pb/playbooks/999212-cman/files/cman.sh ]; then
-    for h in $(echo $INSTALL_RSYNC_HL|sed 's/,/ /g'); do
+  PBDIR=/pub/pkb/pb/playbooks/999212-cman/files
+
+  if [[ -f README.md ]] && [[ -f cman.sh ]]; then
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999212-cman/files/cman.sh $h:/usr/local/bin/cman.sh
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999212-cman/files/cman.sh $h:/usr/local/bin/cman-exec.sh
+      rsync -ai $EVAL_OPT cman.sh $h:/usr/local/bin/cman.sh
+      rsync -ai $EVAL_OPT cman.sh $h:/usr/local/bin/cman-exec.sh
+      rsync -ai $EVAL_OPT zlocal-cman.sh $h:/etc/profile.d
       { set +ex; } 2>/dev/null
     done
-  fi
-
-  if [ -f zlocal-cman.sh ]; then
-    for d in /etc/profile.d/ /pub/pkb/pb/playbooks/999212-cman/files/; do
-      if [ -d $d ]; then
-        set -ex
-        rsync -ai $EVAL_OPT zlocal-cman.sh $d
-        { set +ex; } 2>/dev/null
-      fi
-    done
-  elif [ -f /pub/pkb/pb/playbooks/999212-cman/files/zlocal-cman.sh ]; then
-    for h in $(echo $INSTALL_RSYNC_HL|sed 's/,/ /g'); do
+    if [[ -d $PBDIR ]]; then
       set -ex
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999212-cman/files/zlocal-cman.sh $h:/etc/profile.d/zlocal-cman.sh
+      rsync -ai $EVAL_OPT cman.sh $PBDIR
+      rsync -ai $EVAL_OPT zlocal-cman.sh $PBDIR
+      { set +ex; } 2>/dev/null
+    fi
+  elif [[ -f $PBDIR/cman.sh ]]; then
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
+      set -ex
+      rsync -ai $EVAL_OPT $PBDIR/cman.sh $h:/usr/local/bin/cman.sh
+      rsync -ai $EVAL_OPT $PBDIR/cman.sh $h:/usr/local/bin/cman-exec.sh
+      rsync -ai $EVAL_OPT $PBDIR/zlocal-cman.sh $h:/etc/profile.d
       { set +ex; } 2>/dev/null
     done
   fi
