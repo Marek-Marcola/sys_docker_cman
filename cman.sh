@@ -568,7 +568,7 @@ n2a() {
 #
 for f in /usr/local/etc/cman.env $EDIR/$A $HOME/.cman.env .cman.env $CMANENV; do
   if [[ -e $f ]]; then
-    [[ "$EFILE" != "" ]] && EFILE="$EFILE $f" || EFILE="$f"
+    [[ -n $EFILE ]] && EFILE="$EFILE $f" || EFILE="$f"
     . $f
   fi
 done
