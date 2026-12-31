@@ -2,7 +2,7 @@
 #
 # Docker/Podman container lifecycle management.
 
-VERSION_BIN="261227"
+VERSION_BIN="261231"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -28,7 +28,7 @@ BACKUP_LIST=0
 DEBUG=0
 DEBUG_OPTS=""
 LINK=0
-LINK_CHECK=0
+LINK_CLEAN=0
 LIST_REG=0
 DELETE_REG=0
 DELETE_REG_KEEP=20
@@ -89,6 +89,9 @@ s=0
 : ${LDIR:="/usr/local/bin/alias-cman"}
 : ${DDIR:="/var/backup/cman"}
 : ${COMM:=$(readlink -f ${BASH_SOURCE})}
+
+: ${EDIRP:="$HOME/.cman.d"}
+: ${LDIRP:="$HOME/.alias-cman"}
 
 : ${RUN_FG:="-ti --rm"}
 : ${RUN_BG:="-d --restart=always"}
@@ -185,13 +188,17 @@ while [ $# -gt 0 ]; do
       EDIR="$2"
       shift; shift
       ;;
-    -L)
-      LINK=1
+    -Ld)
+      LDIR="$2"
+      shift; shift
+      ;;
+    -Lc)
+      LINK_CLEAN=1
       QUIET=1
       shift
       ;;
-    -Lc)
-      LINK_CHECK=1
+    -L)
+      LINK=1
       QUIET=1
       shift
       ;;
@@ -785,61 +792,113 @@ if (( LINK != 0 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK (EVAL=$EVAL)"
 
-  if [ ! -d $EDIR ]; then
-    echo "$ID: E: directory not found: $EDIR"
-    exit 1
-  fi
-  if [ ! -d $LDIR ]; then
-    echo "$ID: E: directory not found: $LDIR"
-    exit 1
+  if [[ -d $EDIR ]]; then
+    if [[ ! -d $LDIR ]]; then
+      echo "$ID: E: directory not found: $LDIR"
+      exit 1
+    fi
+
+    ls $EDIR/ | \
+    while read E; do
+      if [[ -x $EDIR/$E ]]; then
+        continue
+      fi
+      if grep -q EXEC=1 $EDIR/$E; then
+        LSRC=${COMM%.sh}-exec.sh
+      else
+        LSRC=${COMM}
+      fi
+      if [[ ! -f $LDIR/$E ]]; then
+        if (( EVAL != 0 )); then
+          set -ex
+          ln -svr $LSRC $LDIR/$E
+          { set +ex; } 2>/dev/null
+        else
+          echo "ln -svr $LSRC $LDIR/$E"
+        fi
+      else
+        echo "# ln -svr $LSRC $LDIR/$E"
+      fi
+    done
   fi
 
-  ls $EDIR/ | \
-  while read E; do
-    if [ -x $EDIR/$E ]; then
-      continue
+  if [[ -d $EDIRP ]]; then
+    if [[ ! -d $LDIRP ]]; then
+      echo "$ID: E: directory not found: $LDIRP"
+      exit 1
     fi
-    if grep -q EXEC=1 $EDIR/$E; then
-      LSRC=${COMM%.sh}-exec.sh
-    else
-      LSRC=${COMM}
-    fi
-    if [ ! -f $LDIR/$E ]; then
-      if [ $EVAL -ne 0 ]; then
-        set -ex
-        ln -svr $LSRC $LDIR/$E
-        { set +ex; } 2>/dev/null
-      else
-        echo "ln -svr $LSRC $LDIR/$E"
+
+    ls $EDIRP/ | \
+    while read E; do
+      if [[ -x $EDIRP/$E ]]; then
+        continue
       fi
-    else
-      echo "# ln -svr $LSRC $LDIR/$E"
-    fi
-  done
+      if grep -q EXEC=1 $EDIRP/$E; then
+        LSRC=${COMM%.sh}-exec.sh
+      else
+        LSRC=${COMM}
+      fi
+      if [[ ! -f $LDIRP/$E ]]; then
+        if (( EVAL != 0 )); then
+          set -ex
+          ln -svr $LSRC $LDIRP/$E
+          { set +ex; } 2>/dev/null
+        else
+          echo "ln -svr $LSRC $LDIRP/$E"
+        fi
+      else
+        echo "# ln -svr $LSRC $LDIRP/$E"
+      fi
+    done
+  fi
 fi
 
 #
-# stage: LINK-CHECK
+# stage: LINK-CLEAN
 #
-if (( LINK_CHECK != 0 )); then
+if (( LINK_CLEAN != 0 )); then
   (( s != 0 )) && echo; (( ++s ))
-  echo "$ID: stage: LINK-CHECK"
+  echo "$ID: stage: LINK-CLEAN (EVAL=$EVAL)"
 
-  if [ ! -d $EDIR ]; then
-    echo "$ID: E: directory not found: $EDIR"
-    exit 1
-  fi
-  if [ ! -d $LDIR ]; then
-    echo "$ID: E: directory not found: $LDIR"
-    exit 1
-  fi
-
-  ls $LDIR/ | \
-  while read L; do
-    if [ ! -f $EDIR/$L ]; then
-      echo " - $LDIR/$L"
+  if [[ -d $EDIR ]]; then
+    if [[ ! -d $LDIR ]]; then
+      echo "$ID: E: directory not found: $LDIR"
+      exit 1
     fi
-  done
+
+    ls $LDIR/ | \
+    while read L; do
+      if [[ ! -f $EDIR/$L ]]; then
+        if (( EVAL != 0 )); then
+          set -ex
+          rm -f $LDIR/$L
+          { set +ex; } 2>/dev/null
+        else
+          echo "rm -f $LDIR/$L"
+        fi
+      fi
+    done
+  fi
+
+  if [[ -d $EDIRP ]]; then
+    if [[ ! -d $LDIRP ]]; then
+      echo "$ID: E: directory not found: $LDIRP"
+      exit 1
+    fi
+
+    ls $LDIRP/ | \
+    while read L; do
+      if [[ ! -f $EDIRP/$L ]]; then
+        if (( EVAL != 0 )); then
+          set -ex
+          rm -f $LDIRP/$L
+          { set +ex; } 2>/dev/null
+        else
+          echo "rm -f $LDIRP/$L"
+        fi
+      fi
+    done
+  fi
 fi
 
 #
@@ -1243,9 +1302,16 @@ if (( AIMAGE == 1 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: APP-IMAGE (glob: *$AIMAGE_RE*)"
 
+  if [[ -d $EDIR ]]; then
+    EL="$(echo $EDIR/*$AIMAGE_RE*)"
+  fi
+  if [[ -d $EDIRP ]]; then
+    ELP="$(echo $EDIRP/*$AIMAGE_RE*)"
+  fi
+
   (
-  echo App Image Ver
-  for f in $EDIR/*$AIMAGE_RE*; do
+  echo App T Image Ver
+  for f in $EL $ELP; do
     (
     if [ -f $f ]; then
       unset I
@@ -1262,7 +1328,11 @@ if (( AIMAGE == 1 )); then
 
       [[ "$V" = "" ]] && V="-"
 
-      echo "$(basename $f) $I $V"
+      if [[ "$f" =~ $EDIR ]]; then
+        echo "$(basename $f) s $I $V"
+      else
+        echo "$(basename $f) p $I $V"
+      fi
     fi
     )
   done
