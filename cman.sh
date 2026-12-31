@@ -958,7 +958,7 @@ fi
 #
 # stage: IMAGE-PULL
 #
-if (( PULL != 0 )) then
+if (( PULL != 0 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: IMAGE-PULL"
 
